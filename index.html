@@ -1,15 +1,1257 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BotrosDev — Sofyan Botros</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BotrosDev — Sofyan Botros</title>
+  <meta name="description" content="Sofyan Botros — QML developer, Linux enthusiast, founder of Mumble Academy, and builder of MumbleOS." />
+  <meta property="og:title" content="BotrosDev — Sofyan Botros" />
+  <meta property="og:description" content="QML Developer · Linux Nerd · Founder of Mumble Academy · Building MumbleOS" />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0e1a;
+      --bg2:       #0d1117;
+      --surface:   #111827;
+      --surface2:  #1a2236;
+      --border:    rgba(99,179,237,0.15);
+      --cyan:      #63b3ed;
+      --cyan2:     #4299e1;
+      --green:     #68d391;
+      --purple:    #b794f4;
+      --pink:      #f687b3;
+      --yellow:    #f6e05e;
+      --slate:     #94a3b8;
+      --slate2:    #64748b;
+      --white:     #e2e8f0;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-sans: 'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+
+    /* ─── Scrollbar ────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan2); border-radius: 3px; }
+
+    /* ─── Particles ────────────────────────────────────────────────── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--cyan);
+      opacity: 0;
+      animation: floatUp var(--dur) var(--delay) infinite ease-in-out;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 0;    transform: translateY(0)     scale(1); }
+      20%  { opacity: 0.4; }
+      80%  { opacity: 0.2; }
+      100% { opacity: 0;    transform: translateY(-120px) scale(0.6); }
+    }
+
+    /* ─── Nav ──────────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10,14,26,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.3s;
+    }
+
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-logo span { color: var(--white); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .nav-links a {
+      color: var(--slate);
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-links a::before { content: '# '; color: var(--cyan); opacity: 0; transition: opacity 0.2s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::before { opacity: 1; }
+
+    /* hamburger */
+    #nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
+
+    #nav-toggle span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--slate);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s, background 0.2s;
+    }
+
+    #nav-toggle:hover span { background: var(--cyan); }
+
+    #nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    #nav-toggle.open span:nth-child(2) { opacity: 0; }
+    #nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    #mobile-nav {
+      display: none;
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      background: rgba(10,14,26,0.97);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      flex-direction: column;
+      gap: 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      z-index: 99;
+    }
+
+    #mobile-nav.open { display: flex; }
+    #mobile-nav a { color: var(--slate); transition: color 0.2s; }
+    #mobile-nav a:hover { color: var(--cyan); }
+
+    /* ─── Hero ─────────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-inner {
+      max-width: 900px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--cyan);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    .hero-name {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-name .cyan  { color: var(--cyan); }
+    .hero-name .white { color: var(--white); }
+
+    .hero-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--slate);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-subtitle .green  { color: var(--green); }
+    .hero-subtitle .purple { color: var(--purple); }
+    .hero-subtitle .yellow { color: var(--yellow); }
+
+    .hero-desc {
+      color: var(--slate);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 0.6rem 1.4rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan2), var(--purple));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(99,179,237,0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .btn-outline:hover {
+      background: rgba(99,179,237,0.1);
+      transform: translateY(-1px);
+    }
+
+    /* Terminal card */
+    .terminal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red    { background: #fc5c65; }
+    .dot-yellow { background: #fed330; }
+    .dot-green  { background: #26de81; }
+
+    .terminal-title {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--slate2);
+    }
+
+    .terminal-body {
+      padding: 1.2rem 1.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 2;
+    }
+
+    .t-prompt { color: var(--cyan2); }
+    .t-cmd    { color: var(--white); }
+    .t-key    { color: var(--purple); }
+    .t-str    { color: var(--green); }
+    .t-num    { color: var(--yellow); }
+    .t-bool   { color: var(--pink); }
+    .t-brace  { color: var(--slate); }
+    .t-indent { padding-left: 1.2rem; }
+
+    /* ─── Section shared ───────────────────────────────────────────── */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 5rem 2rem;
+    }
+
+    .section-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-line {
+      width: 48px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      border-radius: 2px;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ─── About ────────────────────────────────────────────────────── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .about-text p {
+      color: var(--slate);
+      margin-bottom: 1rem;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .about-text p strong { color: var(--cyan); font-weight: 600; }
+
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 4px;
+      background: rgba(99,179,237,0.1);
+      border: 1px solid rgba(99,179,237,0.25);
+      color: var(--cyan);
+      transition: all 0.2s;
+    }
+
+    .skill-tag:hover {
+      background: rgba(99,179,237,0.2);
+      transform: translateY(-1px);
+    }
+
+    .stat-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--cyan2);
+      transform: translateY(-2px);
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--cyan);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--slate);
+      margin-top: 0.25rem;
+    }
+
+    /* ─── Projects ─────────────────────────────────────────────────── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-card:hover {
+      border-color: var(--cyan2);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(99,179,237,0.15);
+    }
+
+    .project-card-header {
+      padding: 1.4rem 1.4rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .project-icon {
+      font-size: 2rem;
+    }
+
+    .project-links { display: flex; gap: 0.6rem; }
+
+    .project-link {
+      color: var(--slate2);
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+
+    .project-link:hover { color: var(--cyan); }
+
+    .project-card-body { padding: 1rem 1.4rem 1.4rem; flex: 1; }
+
+    .project-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+    }
+
+    .project-desc {
+      font-size: 0.85rem;
+      color: var(--slate);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .project-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: rgba(183,148,244,0.12);
+      border: 1px solid rgba(183,148,244,0.25);
+      color: var(--purple);
+    }
+
+    /* ─── Academy ──────────────────────────────────────────────────── */
+    #academy { background: linear-gradient(180deg, transparent, rgba(13,17,23,0.6), transparent); }
+
+    .academy-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .academy-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--green);
+      background: rgba(104,211,145,0.1);
+      border: 1px solid rgba(104,211,145,0.3);
+      padding: 0.25rem 0.7rem;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 0.8rem;
+    }
+
+    .academy-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.6rem;
+    }
+
+    .academy-desc {
+      color: var(--slate);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+
+    .academy-stat-row {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .a-stat-num {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .a-stat-lbl { font-size: 0.75rem; color: var(--slate); }
+
+    .academy-logo {
+      font-size: 4rem;
+      filter: drop-shadow(0 0 20px rgba(99,179,237,0.4));
+    }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .course-card:hover {
+      border-color: rgba(183,148,244,0.4);
+      transform: translateY(-2px);
+    }
+
+    .course-icon { font-size: 1.5rem; margin-bottom: 0.7rem; }
+
+    .course-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+
+    .course-desc {
+      font-size: 0.8rem;
+      color: var(--slate);
+      line-height: 1.6;
+    }
+
+    /* ─── Games ────────────────────────────────────────────────────── */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .game-card:hover {
+      border-color: var(--pink);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(246,135,179,0.12);
+    }
+
+    .game-banner {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    .game-body { padding: 1.2rem; }
+
+    .game-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+
+    .game-desc {
+      font-size: 0.82rem;
+      color: var(--slate);
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .game-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .game-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: rgba(246,135,179,0.1);
+      border: 1px solid rgba(246,135,179,0.25);
+      color: var(--pink);
+    }
+
+    /* ─── Contact ──────────────────────────────────────────────────── */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .contact-intro {
+      color: var(--slate);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+
+    .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+
+    .contact-link-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: border-color 0.2s, transform 0.2s;
+      color: var(--white);
+    }
+
+    .contact-link-item:hover {
+      border-color: var(--cyan2);
+      transform: translateX(4px);
+    }
+
+    .contact-link-icon {
+      font-size: 1.3rem;
+      width: 36px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .contact-link-info .cli-label {
+      font-size: 0.75rem;
+      color: var(--slate2);
+      font-family: var(--font-mono);
+    }
+
+    .contact-link-info .cli-value {
+      font-size: 0.9rem;
+      color: var(--white);
+    }
+
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    .form-group label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--cyan2);
+      box-shadow: 0 0 0 3px rgba(99,179,237,0.1);
+    }
+
+    .form-group textarea { min-height: 130px; }
+
+    /* ─── Footer ───────────────────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--slate2);
+    }
+
+    footer span { color: var(--cyan); }
+
+    /* ─── Fade-in animation ────────────────────────────────────────── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Responsive ───────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      #nav-toggle { display: flex; }
+
+      .hero-inner,
+      .about-grid,
+      .contact-grid { grid-template-columns: 1fr; }
+
+      .academy-hero { grid-template-columns: 1fr; }
+      .academy-logo { display: none; }
+
+      .stat-cards { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      section { padding: 3.5rem 1.2rem; }
+      .stat-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Particles -->
+<div id="particles" aria-hidden="true"></div>
+
+<!-- ─── Nav ──────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">botros<span>dev</span> ~</div>
+
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#academy">academy</a></li>
+    <li><a href="#games">games</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+
+  <button id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div id="mobile-nav" role="navigation" aria-label="Mobile navigation">
+  <a href="#about"    onclick="closeMobileNav()">about</a>
+  <a href="#projects" onclick="closeMobileNav()">projects</a>
+  <a href="#academy"  onclick="closeMobileNav()">academy</a>
+  <a href="#games"    onclick="closeMobileNav()">games</a>
+  <a href="#contact"  onclick="closeMobileNav()">contact</a>
+</div>
+
+<!-- ─── Hero ──────────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="fade-in">
+      <div class="hero-tag">● available for projects</div>
+      <h1 class="hero-name">
+        <span class="cyan">Sofyan</span><br />
+        <span class="white">Botros</span>
+      </h1>
+      <p class="hero-subtitle">
+        <span class="green">QML Developer</span> ·
+        <span class="purple">Linux Nerd</span> ·
+        <span class="yellow">MumbleOS Builder</span>
+      </p>
+      <p class="hero-desc">
+        I build desktop UIs with QML/C++, run Arch with Hyprland, teach programming at
+        Mumble Academy, and am crafting my own Linux distribution — MumbleOS.
+      </p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn btn-primary">⚡ View Projects</a>
+        <a href="#contact"  class="btn btn-outline">✉ Contact Me</a>
+      </div>
+    </div>
+
+    <!-- Terminal card -->
+    <div class="terminal fade-in" style="transition-delay:0.15s">
+      <div class="terminal-bar">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="terminal-title">whoami.json</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="t-prompt">❯</span> <span class="t-cmd">cat whoami.json</span></div>
+        <div class="t-brace">{</div>
+        <div class="t-indent"><span class="t-key">"name"</span>: <span class="t-str">"Sofyan Botros"</span>,</div>
+        <div class="t-indent"><span class="t-key">"alias"</span>: <span class="t-str">"BotrosDev"</span>,</div>
+        <div class="t-indent"><span class="t-key">"age"</span>: <span class="t-num" id="dynamic-age">21</span>,</div>
+        <div class="t-indent"><span class="t-key">"location"</span>: <span class="t-str">"Egypt 🇪🇬"</span>,</div>
+        <div class="t-indent"><span class="t-key">"os"</span>: <span class="t-str">"Arch Linux + Hyprland"</span>,</div>
+        <div class="t-indent"><span class="t-key">"role"</span>: <span class="t-str">"QML / C++ Developer"</span>,</div>
+        <div class="t-indent"><span class="t-key">"building"</span>: <span class="t-str">"MumbleOS"</span>,</div>
+        <div class="t-indent"><span class="t-key">"teaching"</span>: <span class="t-bool">true</span>,</div>
+        <div class="t-indent"><span class="t-key">"open_source"</span>: <span class="t-bool">true</span></div>
+        <div class="t-brace">}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── About ─────────────────────────────────────────────────────────── -->
+<section id="about">
+  <div class="section-inner">
+    <p class="section-label fade-in">01. about_me</p>
+    <h2 class="section-title fade-in">Who Am I?</h2>
+    <div class="section-line fade-in"></div>
+
+    <div class="about-grid">
+      <div class="about-text fade-in">
+        <p>
+          Hey! I'm <strong>Sofyan Botros</strong>, a passionate developer from Egypt
+          specialising in <strong>QML and C++</strong> desktop application development.
+          I love building polished, performant UIs with Qt.
+        </p>
+        <p>
+          I'm an <strong>Arch Linux</strong> enthusiast running <strong>Hyprland</strong>
+          as my daily driver. The terminal is home — I automate everything I can.
+        </p>
+        <p>
+          I founded <strong>Mumble Academy</strong> to teach programming to Arabic-speaking
+          students, and I'm actively developing <strong>MumbleOS</strong> — my own Linux
+          distribution built from the ground up.
+        </p>
+
+        <div class="skills-grid">
+          <span class="skill-tag">QML</span>
+          <span class="skill-tag">C++</span>
+          <span class="skill-tag">Qt Framework</span>
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">Arch Linux</span>
+          <span class="skill-tag">Hyprland</span>
+          <span class="skill-tag">Bash</span>
+          <span class="skill-tag">Git</span>
+          <span class="skill-tag">CMake</span>
+        </div>
+      </div>
+
+      <div class="stat-cards fade-in" style="transition-delay:0.1s">
+        <div class="stat-card">
+          <div class="stat-number">3+</div>
+          <div class="stat-label">Years Coding</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">10+</div>
+          <div class="stat-label">Projects Built</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">50+</div>
+          <div class="stat-label">Students Taught</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">∞</div>
+          <div class="stat-label">Coffee Consumed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Projects ──────────────────────────────────────────────────────── -->
+<section id="projects">
+  <div class="section-inner">
+    <p class="section-label fade-in">02. projects</p>
+    <h2 class="section-title fade-in">Things I've Built</h2>
+    <div class="section-line fade-in"></div>
+
+    <div class="projects-grid" id="projects-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ─── Academy ───────────────────────────────────────────────────────── -->
+<section id="academy">
+  <div class="section-inner">
+    <p class="section-label fade-in">03. mumble_academy</p>
+    <h2 class="section-title fade-in">Mumble Academy</h2>
+    <div class="section-line fade-in"></div>
+
+    <div class="academy-hero fade-in">
+      <div>
+        <span class="academy-badge">● Live & Teaching</span>
+        <h3 class="academy-title">Learn to Code in Arabic</h3>
+        <p class="academy-desc">
+          Mumble Academy is my educational initiative to make quality programming education
+          accessible to Arabic-speaking students. From complete beginners to intermediate
+          developers — everyone is welcome.
+        </p>
+        <div class="academy-stat-row">
+          <div>
+            <div class="a-stat-num">50+</div>
+            <div class="a-stat-lbl">Students</div>
+          </div>
+          <div>
+            <div class="a-stat-num">5+</div>
+            <div class="a-stat-lbl">Courses</div>
+          </div>
+          <div>
+            <div class="a-stat-num">🇦🇪</div>
+            <div class="a-stat-lbl">Arabic</div>
+          </div>
+        </div>
+      </div>
+      <div class="academy-logo">🎓</div>
+    </div>
+
+    <div class="courses-grid" id="courses-grid">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ─── Games ─────────────────────────────────────────────────────────── -->
+<section id="games">
+  <div class="section-inner">
+    <p class="section-label fade-in">04. games</p>
+    <h2 class="section-title fade-in">Games I've Made</h2>
+    <div class="section-line fade-in"></div>
+    <div class="games-grid" id="games-grid"></div>
+  </div>
+</section>
+
+<!-- ─── Contact ───────────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-label fade-in">05. contact</p>
+    <h2 class="section-title fade-in">Get In Touch</h2>
+    <div class="section-line fade-in"></div>
+
+    <div class="contact-grid">
+      <div class="fade-in">
+        <p class="contact-intro">
+          Whether you want to collaborate on a project, enrol in Mumble Academy,
+          or just say hello — my inbox is always open.
+        </p>
+
+        <div class="contact-links">
+          <a class="contact-link-item" href="https://github.com/BotrosDev" target="_blank" rel="noopener">
+            <span class="contact-link-icon">🐙</span>
+            <div class="contact-link-info">
+              <div class="cli-label">github</div>
+              <div class="cli-value">github.com/BotrosDev</div>
+            </div>
+          </a>
+          <a class="contact-link-item" href="https://facebook.com/your-page" target="_blank" rel="noopener">
+            <span class="contact-link-icon">📘</span>
+            <div class="contact-link-info">
+              <div class="cli-label">facebook</div>
+              <div class="cli-value">Mumble Academy</div>
+            </div>
+          </a>
+          <a class="contact-link-item" href="https://wa.me/201234567890" target="_blank" rel="noopener">
+            <span class="contact-link-icon">💬</span>
+            <div class="contact-link-info">
+              <div class="cli-label">whatsapp</div>
+              <div class="cli-value">Chat with me</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <form class="contact-form fade-in" style="transition-delay:0.1s" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label for="name">// name</label>
+          <input type="text" id="name" placeholder="Your name" required />
+        </div>
+        <div class="form-group">
+          <label for="email">// email</label>
+          <input type="email" id="email" placeholder="your@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="message">// message</label>
+          <textarea id="message" placeholder="What's on your mind?" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start">
+          ✉ Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ────────────────────────────────────────────────────────── -->
+<footer>
+  <p>© <span id="year"></span> <span>BotrosDev</span> · Sofyan Botros · Egypt 🇪🇬</p>
+  <p style="margin-top:0.4rem">Built with ♥ · HTML · CSS · JS</p>
+</footer>
+
+<!-- ─── JavaScript ────────────────────────────────────────────────────── -->
+<script>
+  /* ── DATA ─────────────────────────────────────────────────────────── */
+  const PROJECTS = [
+    {
+      icon: "🖥️",
+      name: "MumbleOS",
+      desc: "A custom Linux distribution built from the ground up, featuring a unique desktop environment powered by QML.",
+      tags: ["Linux", "QML", "C++", "Bash"],
+      github: "https://github.com/BotrosDev",
+      demo: null,
+    },
+    {
+      icon: "🎨",
+      name: "Hyprland Dotfiles",
+      desc: "A meticulously crafted Hyprland configuration with custom waybar, rofi, and terminal themes.",
+      tags: ["Hyprland", "Bash", "CSS", "Arch"],
+      github: "https://github.com/BotrosDev",
+      demo: null,
+    },
+    {
+      icon: "📚",
+      name: "Mumble Academy Platform",
+      desc: "Educational platform to teach programming to Arabic-speaking students, with structured courses and live sessions.",
+      tags: ["QML", "C++", "Qt", "Education"],
+      github: "https://github.com/BotrosDev",
+      demo: null,
+    },
+    {
+      icon: "⚡",
+      name: "Qt Widget Toolkit",
+      desc: "A collection of reusable QML components and C++ extensions for rapid Qt application development.",
+      tags: ["QML", "C++", "Qt", "CMake"],
+      github: "https://github.com/BotrosDev",
+      demo: null,
+    },
+  ];
+
+  const COURSES = [
+    { icon: "🐍", name: "Python for Beginners", desc: "From zero to writing your first real Python programs in Arabic." },
+    { icon: "⚡", name: "QML Fundamentals",     desc: "Build modern desktop UIs using Qt Quick and QML." },
+    { icon: "🖥️", name: "Linux Essentials",     desc: "Navigate, configure, and master the Linux terminal." },
+    { icon: "🔧", name: "C++ Foundations",      desc: "Learn C++ from scratch with practical projects." },
+    { icon: "🎮", name: "Game Dev Basics",       desc: "Build simple games using C++ and Qt." },
+    { icon: "🌐", name: "Web Fundamentals",      desc: "HTML, CSS & JS for absolute beginners." },
+  ];
+
+  const GAMES = [
+    {
+      icon: "🐍",
+      name: "Snake Game",
+      desc: "A classic Snake game built with Qt/QML featuring smooth animations and a high-score system.",
+      tags: ["QML", "Qt", "C++"],
+      banner: "linear-gradient(135deg,#1a2a1a,#2a4a2a)",
+    },
+    {
+      icon: "🧱",
+      name: "Tetris Clone",
+      desc: "Fully functional Tetris clone with piece rotation, line clearing, and progressive difficulty.",
+      tags: ["QML", "C++", "Qt"],
+      banner: "linear-gradient(135deg,#1a1a2a,#2a1a4a)",
+    },
+    {
+      icon: "❌",
+      name: "Tic Tac Toe",
+      desc: "Tic Tac Toe with an AI opponent using the minimax algorithm. Play vs CPU or a friend.",
+      tags: ["QML", "C++", "AI"],
+      banner: "linear-gradient(135deg,#2a1a1a,#4a2a2a)",
+    },
+  ];
+
+  /* ── RENDER PROJECTS ───────────────────────────────────────────────── */
+  function renderProjects() {
+    const grid = document.getElementById("projects-grid");
+    grid.innerHTML = PROJECTS.map(p => `
+      <div class="project-card fade-in">
+        <div class="project-card-header">
+          <span class="project-icon">${p.icon}</span>
+          <div class="project-links">
+            ${p.github ? `<a class="project-link" href="${p.github}" target="_blank" rel="noopener" title="GitHub">⎇</a>` : ""}
+            ${p.demo   ? `<a class="project-link" href="${p.demo}"   target="_blank" rel="noopener" title="Live Demo">↗</a>` : ""}
+          </div>
+        </div>
+        <div class="project-card-body">
+          <div class="project-name">${p.name}</div>
+          <div class="project-desc">${p.desc}</div>
+          <div class="project-tags">${p.tags.map(t => `<span class="project-tag">${t}</span>`).join("")}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  /* ── RENDER COURSES ────────────────────────────────────────────────── */
+  function renderCourses() {
+    const grid = document.getElementById("courses-grid");
+    grid.innerHTML = COURSES.map(c => `
+      <div class="course-card fade-in">
+        <div class="course-icon">${c.icon}</div>
+        <div class="course-name">${c.name}</div>
+        <div class="course-desc">${c.desc}</div>
+      </div>
+    `).join("");
+  }
+
+  /* ── RENDER GAMES ──────────────────────────────────────────────────── */
+  function renderGames() {
+    const grid = document.getElementById("games-grid");
+    grid.innerHTML = GAMES.map(g => `
+      <div class="game-card fade-in">
+        <div class="game-banner" style="background:${g.banner}">
+          <span style="font-size:3rem">${g.icon}</span>
+        </div>
+        <div class="game-body">
+          <div class="game-name">${g.name}</div>
+          <div class="game-desc">${g.desc}</div>
+          <div class="game-tags">${g.tags.map(t => `<span class="game-tag">${t}</span>`).join("")}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  /* ── PARTICLES ─────────────────────────────────────────────────────── */
+  function spawnParticles() {
+    const container = document.getElementById("particles");
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement("div");
+      el.className = "particle";
+      const size = Math.random() * 2.5 + 0.5;
+      el.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random() * 100}%;
+        top:${Math.random() * 100}%;
+        --dur:${Math.random() * 15 + 10}s;
+        --delay:-${Math.random() * 10}s;
+        opacity:0;
+      `;
+      container.appendChild(el);
+    }
+  }
+
+  /* ── INTERSECTION OBSERVER (fade-in) ───────────────────────────────── */
+  function initFadeIn() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add("visible");
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".fade-in").forEach(el => observer.observe(el));
+  }
+
+  /* ── MOBILE NAV ────────────────────────────────────────────────────── */
+  const toggle   = document.getElementById("nav-toggle");
+  const mobileNav = document.getElementById("mobile-nav");
+
+  toggle.addEventListener("click", () => {
+    const open = mobileNav.classList.toggle("open");
+    toggle.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open);
+  });
+
+  function closeMobileNav() {
+    mobileNav.classList.remove("open");
+    toggle.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+  }
+
+  /* ── FORM ──────────────────────────────────────────────────────────── */
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.textContent = "✔ Sent!";
+    btn.style.background = "linear-gradient(135deg,#48bb78,#38a169)";
+    setTimeout(() => {
+      btn.textContent = "✉ Send Message";
+      btn.style.background = "";
+      e.target.reset();
+    }, 3000);
+  }
+
+  /* ── FOOTER YEAR ───────────────────────────────────────────────────── */
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* ── INIT ──────────────────────────────────────────────────────────── */
+  renderProjects();
+  renderCourses();
+  renderGames();
+  spawnParticles();
+
+  // Observer runs after dynamic content is in DOM
+  requestAnimationFrame(initFadeIn);
+</script>
+</body>
 </html>
